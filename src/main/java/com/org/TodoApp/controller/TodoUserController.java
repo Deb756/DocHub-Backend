@@ -1,6 +1,7 @@
 package com.org.TodoApp.controller;
 
 import com.org.TodoApp.entity.TodoEntity;
+import com.org.TodoApp.entity.TodoTask;
 import com.org.TodoApp.service.TodoUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/Todo/User")
+@CrossOrigin("http://localhost:5173")
 public class TodoUserController {
     @Autowired
     TodoUserService usrService;
@@ -30,6 +32,13 @@ public class TodoUserController {
     public ResponseEntity<List<TodoEntity>> getAll() {
         if (usrService.getAllUser() == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(usrService.getAllUser());
+    }
+
+    @GetMapping("/AllUsersTodo")
+    public ResponseEntity<List<TodoTask>> getAllUsersTodo() {
+        List<TodoTask> allTodo = usrService.getAllTodos();
+        if (allTodo == null) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(allTodo);
     }
 
     @PutMapping("{userId}")

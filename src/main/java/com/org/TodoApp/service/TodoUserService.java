@@ -1,11 +1,13 @@
 package com.org.TodoApp.service;
 
 import com.org.TodoApp.entity.TodoEntity;
+import com.org.TodoApp.entity.TodoTask;
 import com.org.TodoApp.repository.TodoUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +28,16 @@ public class TodoUserService {
 
     public List<TodoEntity> getAllUser() {
         return userRepo.findAll();
+    }
+
+    public List<TodoTask> getAllTodos() {
+        List<TodoTask> allTodo = new ArrayList<>();
+        List<TodoEntity> users = getAllUser();
+        if (users == null) return allTodo;
+        for (TodoEntity e : users) {
+            allTodo.addAll(e.getTasks());
+        }
+        return allTodo;
     }
 
     public TodoEntity updateUserById(String userId, TodoEntity user) {

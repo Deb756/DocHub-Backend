@@ -15,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/Todo/User/Task")
+@CrossOrigin("http://localhost:5173")
 public class TodoTaskController {
 
     @Autowired

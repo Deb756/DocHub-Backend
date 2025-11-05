@@ -42,23 +42,30 @@ public class TodoTaskService {
     public TodoTask updateTask(String userName, String taskId, TodoTask task, MultipartFile file) {
         TodoEntity user = userService.findUserByName(userName);
         if (user == null) return null;
-        boolean exist = user.getTasks().stream().anyMatch(e -> e.getId().equals(taskId));
-        if (!exist) return null;
-        task.setId(taskId);
+        TodoTask existingTask = user.getTasks()
+                .stream()
+                .filter(e -> e.getId().equals(taskId))
+                .findFirst()
+                .orElse(null);
+
+        if (existingTask == null) return null;
+//        task.setId(taskId);
+        if (task.getTask() != null) existingTask.setTask(task.getTask());
         try {
             if (file != null && !file.isEmpty()) {
-                task.setFileName(file.getOriginalFilename());
-                task.setFileType(file.getContentType());
-                task.setFileData(file.getBytes());
+                existingTask.setFileName(file.getOriginalFilename());
+                existingTask.setFileType(file.getContentType());
+                existingTask.setFileData(file.getBytes());
             }
         } catch (IOException e) {
             throw new RuntimeException("File upload failed: " + e.getMessage());
         }
         task.setUser(user);
-        TodoTask updatedTask = taskRepo.save(task);
+        TodoTask updatedTask = taskRepo.save(existingTask);
         userService.saveUser(user);
         return updatedTask;
     }
+
 
     //getting all tasks
     public List<TodoTask> getAllTask() {
